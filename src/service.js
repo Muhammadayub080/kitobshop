@@ -15,7 +15,7 @@ function calculateTotal(items) {
   for (const item of items) {
     const book = findBook(item.bookId);
     if (!book) throw new Error(`Kitob topilmadi: ${item.bookId}`);
-    total += book.price;
+    total += book.price * item.qty;
   }
   return total;
 }
