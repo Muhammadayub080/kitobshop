@@ -79,4 +79,4 @@ Kiritilgan tuzatish:
 | Run | Havola | Natija |
 |-----|--------|--------|
 | Qizil (test buzilgan) | https://github.com/Muhammadayub080/kitobshop/actions/runs/52094794634 | ❌ 2 ta test yiqildi |
-| Yashil (tuzatilgan) | _keyingi push'dan keyin qo'shiladi_ | ✅ |
+| Yashil (tuzatilgan) | https://github.com/Muhammadayub080/kitobshop/actions/runs/52094928746 | ✅ 3 ta test o'tdi |
