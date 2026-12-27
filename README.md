@@ -54,20 +54,45 @@ tuzatishni diff ko'rinishida taklif qil. Testni o'zgartirma.
 
 ### 4. Taklifni tekshirish
 
-Copilot javobi:
+So'rov GitHub Copilot CLI (`copilot -p`) orqali yuborildi. Copilot javobi:
 
-> _(Copilot Chat'dagi javobni shu yerga qo'ying)_
+> Sabab: `calculateTotal` har bir satrda kitob narxini bir marta qo'shadi, `qty`-ni hisobga
+> olmaydi. Shu sabab `{bookId:1, qty:2}` uchun 45 000 o'rniga 90 000 qo'shilishi kerak.
+> Ko'rsatilgan savatning to'g'ri jami — **128 000** [...]
+>
+> ```diff
+>  function calculateTotal(items) {
+>    let total = 0;
+> +  let quantity = 0;
+>    for (const item of items) {
+>      const book = findBook(item.bookId);
+>      if (!book) throw new Error(`Kitob topilmadi: ${item.bookId}`);
+> -    total += book.price;
+> +    total += book.price * item.qty;
+> +    quantity += item.qty;
+>    }
+> -  return total;
+> +  return quantity > 3 ? total * 0.9 : total;
+>  }
+> ```
+>
+> Eslatma: ko'rsatilgan savat uchun **187 200** kutilmasi mos kelmaydi [...]
 
-Qaror: **qabul qilindi**, agar taklif `src/service.js:18` qatoriga `* item.qty`ni qaytarsa.
-Sababi jurnal tahliliga mos keladi: ikkala `keldi` qiymati soni hisobga olinmagan narxlar
-yig'indisiga teng, chegirma esa to'g'ri ishlaydi.
+Qaror: **qisman qabul qilindi**.
 
-Quyidagi takliflar **rad etiladi**:
-- testdagi kutilgan qiymatni (`128000`, `187200`) o'zgartirish: test to'g'ri, xatoni yashirib qo'yadi;
-- `calculateFinal` yoki chegirma mantig'ini o'zgartirish: jurnalga ko'ra chegirma to'g'ri ishlayapti;
-- testni `skip` qilish yoki o'chirish.
+✅ **Qabul qilindi:** `total += book.price * item.qty;` qatori. Sabab jurnal tahliliga to'liq
+mos keladi: ikkala `keldi` qiymati (`83000`, `46800`) soni hisobga olinmagan narxlar yig'indisi.
 
-Kiritilgan tuzatish:
+❌ **Rad etildi:** `quantity` hisoblagichi va `return quantity > 3 ? total * 0.9 : total`.
+- Chegirma `calculateFinal` funksiyasida allaqachon bor. Uni `calculateTotal`ga ham qo'shsak,
+  4 ta kitobga chegirma ikki marta tushadi: `208000 * 0.9 * 0.9 = 168480`, test esa `187200`ni kutadi.
+  Bu 2-testni yana qizil qilib qo'yadi.
+- `calculateTotal` chegirmasiz jami summani qaytarishi kerak (1-testning nomi "narx * soni").
+- Copilot'ning "187 200 kutilmasi mos kelmaydi" degan eslatmasi ham noto'g'ri. U 2-testni 1-test
+  savati bilan adashtirgan. 2-testda boshqa savat bor: `{bookId:3, qty:4}`, ya'ni
+  `52000 * 4 = 208000`, chegirmadan keyin `187200`. Kutilgan qiymat to'g'ri.
+
+Kiritilgan tuzatish (faqat qabul qilingan qism):
 
 ```diff
 -    total += book.price;
